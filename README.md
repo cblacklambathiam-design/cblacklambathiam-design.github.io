@@ -1,15 +1,6 @@
 # Portfolio de Moussa Lamba THIAM
 
-Site statique (HTML, CSS, JavaScript), sans dépendance externe : les polices sont hébergées dans `fonts/`, les images dans `img/`.
+Site statique publié avec GitHub Pages : https://cblacklambathiam-design.github.io
 
-## Mettre le site en ligne avec GitHub Pages
-
-1. Sur github.com, créer un dépôt public nommé `<ton-identifiant>.github.io`.
-2. Dans le dépôt, cliquer sur « Add file », puis « Upload files », et déposer tout le contenu de ce dossier (index.html, le CV, les dossiers img et fonts).
-3. Valider avec « Commit changes ».
-4. Dans « Settings », puis « Pages », vérifier que la source est la branche `main`, dossier `/ (root)`.
-5. Le site est en ligne au bout d'une minute à l'adresse `https://<ton-identifiant>.github.io`.
-
-## Modifier le contenu
-
-Le texte de chaque projet est dans `index.html`. Chaque phrase existe en deux versions : `<span lang="fr">…</span>` et `<span lang="en">…</span>`. Il faut modifier les deux.
+Récit en sept chapitres, de la licence à Dakar au master à Paris, autour d'une question : pour qui on aménage ?
+Le texte est dans `index.html`, en français et en anglais (`<span lang="fr">` et `<span lang="en">`). Les images sont dans `img/`, les polices dans `fonts/`, les scripts de la carte (ouverture, transitions entre chapitres, jauges) dans `js/`.
