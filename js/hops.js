@@ -21,7 +21,7 @@ function make(sec){
   function size(){const r=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;M=Math.min(W,H);cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)}
   const Rof=span=>M/(span*Math.PI/180);
   function draw(p){
-    const t=reduce?1:ss(seg(p,.04,.62));
+    const t=reduce?1:ss(seg(p,0,.58));
     const c=gi(t);
     const l0=Math.log(Rof(A[2])),l1=Math.log(Rof(B[2])),lm=Math.log(Rof(Math.max(dist*1.25,A[2],B[2])));
     const h=Math.max(0,(l0+l1)/2-lm);
@@ -40,16 +40,16 @@ function make(sec){
     if(dist>3){const n=60,pts=[];for(let i=0;i<=n*t;i++)pts.push(gi(i/n));pts.push(gi(t));
       cx.save();cx.setLineDash([6,6]);cx.lineDashOffset=-performance.now()/40;cx.strokeStyle='#E0A068';cx.lineWidth=2;cx.beginPath();path({type:'LineString',coordinates:pts});cx.stroke();cx.restore()}
     const q0=proj(c);if(q0&&dist>3){cx.save();cx.fillStyle='#fff';cx.shadowColor='#E0A068';cx.shadowBlur=18;cx.beginPath();cx.arc(q0[0],q0[1],4,0,7);cx.fill();cx.restore()}
-    const pa_=seg(p,.5,.66);
+    const pa_=seg(p,.45,.6);
     if(pa_>0)for(const [lo,la,lab] of pins){const q=proj([lo,la]);if(!q)continue;
       cx.save();cx.globalAlpha=pa_;cx.fillStyle='#E0A068';cx.beginPath();cx.arc(q[0],q[1],5,0,7);cx.fill();
       cx.strokeStyle='rgba(224,160,104,.55)';cx.lineWidth=1.2;cx.beginPath();cx.arc(q[0],q[1],11+4*Math.sin(performance.now()/300),0,7);cx.stroke();
       cx.font='600 14px Schibsted, system-ui, sans-serif';cx.lineWidth=3;cx.strokeStyle='#08131A';cx.fillStyle='#E7EAE5';
       cx.strokeText(lab,q[0]+14,q[1]+5);cx.fillText(lab,q[0]+14,q[1]+5);cx.restore()}
-    title.classList.toggle('on',(p>(W<600?.3:.42)&&p<.86)||reduce);
+    title.classList.toggle('on',(p>.14&&p<.9)||reduce);
     let wo=0,wc=null;
-    if(cPrev&&p<.2){wo=1-seg(p,0,.16);wc=cPrev}
-    if(cNext&&p>.8){wo=seg(p,.84,.99);wc=cNext}
+    
+    
     if(!reduce&&wc){wash.style.background=wc;wash.style.opacity=wo.toFixed(3)}else wash.style.opacity=0;
   }
   let pT=0,pC=0,vis=false;

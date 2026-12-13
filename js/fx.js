@@ -37,13 +37,17 @@ if(hosts.length&&!reduce){
   hosts.forEach(h=>{
     const ps=[...h.querySelectorAll('svg.drw path')];
     const L=ps.map(p=>{const l=p.getTotalLength();p.style.strokeDasharray=l;p.style.strokeDashoffset=l;return l});
-    let started=false;
-    const go=()=>{if(started)return;started=true;const T=2800,t0=performance.now(),n=ps.length,ord=L.map((l,i)=>[l,i]).sort((a,b)=>b[0]-a[0]),rk=new Array(n);ord.forEach(([,i],r)=>rk[i]=r);
+    let raf=0;
+    const reset=()=>{cancelAnimationFrame(raf);h.classList.remove('done');ps.forEach((p,i)=>p.style.strokeDashoffset=L[i])};
+    const go=()=>{reset();const T=2800,t0=performance.now(),n=ps.length,ord=L.map((l,i)=>[l,i]).sort((a,b)=>b[0]-a[0]),rk=new Array(n);ord.forEach(([,i],r)=>rk[i]=r);
       const f=now=>{const e=(now-t0)/T;
         for(let i=0;i<n;i++){const a=rk[i]/n*.55,k=ss(cl((e-a)/.45));ps[i].style.strokeDashoffset=(L[i]*(1-k)).toFixed(1)}
-        if(e<1)requestAnimationFrame(f);else setTimeout(()=>h.classList.add('done'),150)};
-      requestAnimationFrame(f)};
-    new IntersectionObserver((es,o)=>{if(es[0].isIntersecting&&es[0].intersectionRatio>.35){o.disconnect();go()}},{threshold:[.35,.6]}).observe(h);
+        if(e<1)raf=requestAnimationFrame(f);else setTimeout(()=>h.classList.add('done'),150)};
+      raf=requestAnimationFrame(f)};
+    let inV=false;
+    new IntersectionObserver(es=>{const e=es[0];
+      if(e.isIntersecting&&e.intersectionRatio>.35&&!inV){inV=true;go()}
+      else if(!e.isIntersecting&&inV){inV=false;reset()}},{threshold:[0,.35,.6]}).observe(h);
   });
 }
 
@@ -61,7 +65,7 @@ if(MM&&window.d3&&window.JDATA){
   const proj=d3.geoOrthographic().clipAngle(90),path=d3.geoPath(proj,cx),grat=d3.geoGraticule10();
   function size(){D=cv.clientWidth;cv.width=cv.height=D*S;cx.setTransform(S,0,0,S,0,0)}
   let cur=[-17.44,14.69],tgt=cur.slice(),anim=false;
-  function draw(){proj.rotate([-cur[0],-cur[1]]).scale(D*1.9).translate([D/2,D/2]);
+  function draw(){if(D<4)return;proj.rotate([-cur[0],-cur[1]]).scale(D*1.9).translate([D/2,D/2]);
     cx.clearRect(0,0,D,D);cx.save();cx.beginPath();cx.arc(D/2,D/2,D/2-1,0,7);cx.clip();
     cx.fillStyle='#0E1F27';cx.fillRect(0,0,D,D);
     cx.strokeStyle='rgba(152,167,173,.14)';cx.lineWidth=.6;cx.beginPath();path(grat);cx.stroke();
@@ -104,14 +108,17 @@ const bar=document.querySelector('.pres'),pbtn=document.querySelector('[data-pre
 if(projs.length&&bar){
   const num=bar.querySelector('.pres-n'),ttl=bar.querySelector('.pres-t');
   let on=false;
-  const idx=()=>{let k=0;projs.forEach((h,i)=>{if(h.getBoundingClientRect().top<innerHeight*.4)k=i});return k};
+  let tops=[];
+  const measure=()=>{const R=document.documentElement;R.classList.add('measure');tops=projs.map(h=>h.getBoundingClientRect().top+scrollY);R.classList.remove('measure')};
+  addEventListener('resize',()=>{if(on)measure()});
+  const idx=()=>{let k=0;tops.forEach((y,i)=>{if(y<scrollY+innerHeight*.4)k=i});return k};
   const lang=()=>document.documentElement.dataset.lang==='en'?'en':'fr';
   const label=i=>{const h=projs[i];num.textContent=(h.querySelector('.p-num')||{}).textContent+'  ·  '+(i+1)+' / '+projs.length;
     const s=h.querySelector('h3 [lang="'+lang()+'"]')||h.querySelector('h3');ttl.textContent=s.textContent};
-  const go=i=>{i=cl(i,0,projs.length-1);const y=scrollY+projs[i].getBoundingClientRect().top-90;
+  const go=i=>{i=cl(i,0,projs.length-1);if(!tops.length)measure();const y=tops[i]-90;
     window.__lenis?window.__lenis.scrollTo(y,{duration:1.2}):scrollTo({top:y,behavior:'smooth'});label(i);cur=i};
   let cur=0;
-  const set=v=>{on=v;bar.classList.toggle('on',on);document.documentElement.classList.toggle('presenting',on);if(on){cur=idx();go(cur)}};
+  const set=v=>{on=v;bar.classList.toggle('on',on);document.documentElement.classList.toggle('presenting',on);if(on){measure();cur=idx();go(cur)}};
   pbtn&&pbtn.addEventListener('click',()=>set(!on));
   bar.querySelector('.pres-p').addEventListener('click',()=>go(cur-1));
   bar.querySelector('.pres-s').addEventListener('click',()=>go(cur+1));
@@ -122,5 +129,35 @@ if(projs.length&&bar){
     else if(e.key==='ArrowLeft'){e.preventDefault();if(!on)set(true);else go(cur-1)}
     else if(e.key==='Escape'&&on)set(false)});
   addEventListener('scroll',()=>{if(on){const k=idx();if(k!==cur&&!window.__lenis?.isScrolling){cur=k;label(k)}}},{passive:true});
+}
+
+/* ---------- VI. feuilles empilées ---------- */
+const all=[...document.querySelectorAll('.proj')];
+const sheets=all.filter(p=>p.nextElementSibling&&p.nextElementSibling.classList.contains('proj'));
+if(sheets.length&&!reduce){
+  sheets.forEach(s=>s.classList.add('sheet'));
+  const fit=()=>sheets.forEach(s=>s.style.top=Math.min(0,innerHeight-s.offsetHeight)+'px');
+  const ro=new ResizeObserver(fit);sheets.forEach(s=>ro.observe(s));addEventListener('resize',fit);fit();
+  let q=false;
+  const upd=()=>{q=false;const H=innerHeight;
+    for(const s of sheets){const n=s.nextElementSibling,r=n.getBoundingClientRect().top;
+      const k=r>=H?0:cl(1-r/H);s.style.setProperty('--k',k.toFixed(3));s.style.visibility=r<=1?'hidden':''}};
+  addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(upd)}},{passive:true});upd();
+}
+
+/* ---------- VII. grandes parties empilées ---------- */
+if(!reduce){
+  const main=document.querySelector('main');
+  const secs=[...main.children].filter(e=>e.matches('section,footer'));
+  const stk=secs.slice(0,-1);
+  secs.slice(1).forEach(s=>s.classList.add('stk-n'));
+  stk.forEach(s=>s.classList.add('stk'));
+  const fit=()=>stk.forEach(s=>s.style.top=Math.min(0,innerHeight-s.offsetHeight)+'px');
+  const ro=new ResizeObserver(fit);stk.forEach(s=>ro.observe(s));addEventListener('resize',fit);fit();
+  let q=false;
+  const upd=()=>{q=false;const H=innerHeight;
+    for(const s of stk){const r=s.nextElementSibling.getBoundingClientRect().top;
+      s.style.setProperty('--sk',(r>=H?0:cl(1-r/H)).toFixed(3));s.style.visibility=r<=1?'hidden':''}};
+  addEventListener('scroll',()=>{if(!q){q=true;requestAnimationFrame(upd)}},{passive:true});upd();
 }
 })();
