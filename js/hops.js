@@ -12,6 +12,9 @@ function make(sec){
   const cv=sec.querySelector('canvas'),cx=cv.getContext('2d'),title=sec.querySelector('.hop-t');
   const A=sec.dataset.from.split(',').map(Number),B=sec.dataset.to.split(',').map(Number);
   const pins=JSON.parse(sec.dataset.pins||'[]');
+  const colOf=el=>!el?null:el.classList.contains('day')?'#ECEEE9':el.classList.contains('night')?'#0F1D25':null;
+  const cPrev=colOf(sec.previousElementSibling),cNext=colOf(sec.nextElementSibling);
+  const wash=document.createElement('div');wash.className='hop-wash';sec.querySelector('.hop-stick').appendChild(wash);
   const pa=[A[0],A[1]],pb=[B[0],B[1]],gi=d3.geoInterpolate(pa,pb),dist=d3.geoDistance(pa,pb)*180/Math.PI;
   const proj=d3.geoOrthographic().clipAngle(90).precision(.4),path=d3.geoPath(proj,cx);
   let W=0,H=0,M=0;
@@ -43,7 +46,11 @@ function make(sec){
       cx.strokeStyle='rgba(224,160,104,.55)';cx.lineWidth=1.2;cx.beginPath();cx.arc(q[0],q[1],11+4*Math.sin(performance.now()/300),0,7);cx.stroke();
       cx.font='600 14px Schibsted, system-ui, sans-serif';cx.lineWidth=3;cx.strokeStyle='#08131A';cx.fillStyle='#E7EAE5';
       cx.strokeText(lab,q[0]+14,q[1]+5);cx.fillText(lab,q[0]+14,q[1]+5);cx.restore()}
-    title.classList.toggle('on',p>(W<600?.3:.42)||reduce);
+    title.classList.toggle('on',(p>(W<600?.3:.42)&&p<.86)||reduce);
+    let wo=0,wc=null;
+    if(cPrev&&p<.2){wo=1-seg(p,0,.16);wc=cPrev}
+    if(cNext&&p>.8){wo=seg(p,.84,.99);wc=cNext}
+    if(!reduce&&wc){wash.style.background=wc;wash.style.opacity=wo.toFixed(3)}else wash.style.opacity=0;
   }
   let pT=0,pC=0,vis=false;
   function target(){const r=sec.getBoundingClientRect();pT=cl(-r.top/(r.height-innerHeight))}
