@@ -23,11 +23,11 @@ function make(sec){
     const l0=Math.log(Rof(A[2])),l1=Math.log(Rof(B[2])),lm=Math.log(Rof(Math.max(dist*1.25,A[2],B[2])));
     const h=Math.max(0,(l0+l1)/2-lm);
     const R=Math.exp(lerp(l0,l1,t)-h*Math.sin(Math.PI*t));
-    const ox=W>760?-W*.0:0;
-    proj.rotate([-c[0],-c[1]]).scale(R).translate([W/2+ox,H*.42]).clipExtent([[-20,-20],[W+20,H+20]]);
+    const ox=0,cy=W<600?H*.32:H*.42;
+    proj.rotate([-c[0],-c[1]]).scale(R).translate([W/2+ox,cy]).clipExtent([[-20,-20],[W+20,H+20]]);
     cx.clearRect(0,0,W,H);
-    const g1=cx.createRadialGradient(W/2-R*.3,H*.42-R*.35,R*.1,W/2,H*.42,R);g1.addColorStop(0,'#13303B');g1.addColorStop(1,'#09161C');
-    if(R<M*2.5){const g0=cx.createRadialGradient(W/2,H*.42,R*.9,W/2,H*.42,R*1.18);g0.addColorStop(0,'rgba(134,191,204,.2)');g0.addColorStop(1,'rgba(134,191,204,0)');cx.fillStyle=g0;cx.beginPath();cx.arc(W/2,H*.42,R*1.18,0,7);cx.fill()}
+    const g1=cx.createRadialGradient(W/2-R*.3,cy-R*.35,R*.1,W/2,cy,R);g1.addColorStop(0,'#13303B');g1.addColorStop(1,'#09161C');
+    if(R<M*2.5){const g0=cx.createRadialGradient(W/2,cy,R*.9,W/2,cy,R*1.18);g0.addColorStop(0,'rgba(134,191,204,.2)');g0.addColorStop(1,'rgba(134,191,204,0)');cx.fillStyle=g0;cx.beginPath();cx.arc(W/2,cy,R*1.18,0,7);cx.fill()}
     cx.fillStyle=g1;cx.beginPath();path({type:'Sphere'});cx.fill();
     cx.strokeStyle='rgba(152,167,173,.10)';cx.lineWidth=.7;cx.beginPath();path(grat);cx.stroke();
     const detail=R>M*2;
@@ -43,7 +43,7 @@ function make(sec){
       cx.strokeStyle='rgba(224,160,104,.55)';cx.lineWidth=1.2;cx.beginPath();cx.arc(q[0],q[1],11+4*Math.sin(performance.now()/300),0,7);cx.stroke();
       cx.font='600 14px Schibsted, system-ui, sans-serif';cx.lineWidth=3;cx.strokeStyle='#08131A';cx.fillStyle='#E7EAE5';
       cx.strokeText(lab,q[0]+14,q[1]+5);cx.fillText(lab,q[0]+14,q[1]+5);cx.restore()}
-    title.classList.toggle('on',p>.42||reduce);
+    title.classList.toggle('on',p>(W<600?.3:.42)||reduce);
   }
   let pT=0,pC=0,vis=false;
   function target(){const r=sec.getBoundingClientRect();pT=cl(-r.top/(r.height-innerHeight))}
